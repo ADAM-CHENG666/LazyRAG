@@ -446,8 +446,6 @@ jobs:
       - name: Build Windows installer
         if: env.LAZYMIND_WINDOWS_UPDATE_ENABLED != 'true'
         env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           LAZYMIND_RELEASE_BUILD: ${{ steps.release.outputs.is_tag }}
         shell: pwsh
         run: |
@@ -743,7 +741,7 @@ jobs:
     name: Mirror Windows installer to ${{ matrix.host }}
     needs: [build-windows-installer, test-windows-installer]
     if: &windows-upload-enabled >-
-      ${{ !cancelled() && needs.build-windows-installer.result == 'success' &&
+      ${{ !inputs.artifact_only && !cancelled() && needs.build-windows-installer.result == 'success' &&
           ((github.ref_type == 'branch' && needs.build-windows-installer.outputs.is_release == 'false') ||
            (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && github.ref_protected && inputs.publish_release &&
            github.ref == format('refs/tags/{0}', needs.build-windows-installer.outputs.release_tag) &&
